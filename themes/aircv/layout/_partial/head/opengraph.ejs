@@ -1,11 +1,27 @@
 <%# OG %>
 
 <!-- Open Graph data-->
-<meta property="og:type" content="blog">
-<meta property="og:title" content="<%= (page.title) ? page.title : config.title %>">
+<%
+  const isHome = is_home();
+
+  const socialTitle = isHome
+    ? 'AwayFL – Open Source Flash Player Emulator'
+    : (page.title || config.title);
+
+  const socialDescription = isHome
+    ? 'Bring classic Flash games back to modern web browsers with AwayFL, an open-source Flash Player emulator built with TypeScript.'
+    : (page.description || config.description);
+%>
+
+<meta property="og:type" content="<%= isHome ? 'website' : 'blog' %>">
+<meta property="og:title" content="<%= socialTitle %>">
 <meta property="og:site_name" content="<%= config.title %>">
-<meta property="og:url" content="<%= config.url + url_for(page.path) %>">
-<meta property="og:description" content="<%= (page.description) ? page.description : config.description %>">
+<meta property="og:url" content="<%= isHome ? 'https://awayfl.org/' : config.url + url_for(page.path) %>">
+<meta property="og:description" content="<%= socialDescription %>">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= socialTitle %>">
+<meta name="twitter:description" content="<%= socialDescription %>">
 
 
 <%
@@ -20,22 +36,37 @@
   let getFinalItems = (filePath, itemQty=1) => (filePath.split('/').slice(-itemQty).join('/'))
 
   //if post or page
-  if (page.thumb_image) {
+  // Use the dedicated social preview image on the homepage.
+  if (isHome) {
+    imageUrl = 'https://awayfl.org/img/awayfl-social-preview.png';
+
+    info = {
+      mimeType: 'image/png',
+      width: 1200,
+      height: 630
+    };
+
+    infoSmall = null;
+
+  //if post or page
+  } else if (page.thumb_image) {
+
     // If post we know image is..
-    if(/post/.test(page.source) || /draft/.test(page.source)){
+    if (/post/.test(page.source) || /draft/.test(page.source)) {
 
       // post case - directory with same name of file in _post/ directory
-      imageSource = removeExtension(page.source) + '/' + page.thumb_image
-      //get image url for small image
-      imageUrlSmall = config.url + url_for(page.path) + 'small_' +page.thumb_image;
+      imageSource = removeExtension(page.source) + '/' + page.thumb_image;
 
+      //get image url for small image
+      imageUrlSmall = config.url + url_for(page.path) + 'small_' + page.thumb_image;
 
     } else {
 
       //if not (possible page) relative to path of file
-      imageSource = removeFinalItems(page.source) + '/' + page.thumb_image
+      imageSource = removeFinalItems(page.source) + '/' + page.thumb_image;
+
       //get image url for small image
-      imageUrlSmall = config.url + removeExtension(url_for(page.path)) + '/' + removeFinalItems(page.thumb_image)+ '/small_' + getFinalItems(page.thumb_image);
+      imageUrlSmall = config.url + removeExtension(url_for(page.path)) + '/' + removeFinalItems(page.thumb_image) + '/small_' + getFinalItems(page.thumb_image);
 
     }
 
@@ -85,6 +116,11 @@
   <meta property="og:image:type" content="<%= info.mimeType%>">
   <meta property="og:image:width" content="<%= info.width%>">
   <meta property="og:image:height" content="<%= info.height%>">
+  <meta name="twitter:image" content="<%= imageUrl %>">
+  <% if (isHome) { %>
+    <meta property="og:image:alt" content="AwayFL logo">
+    <meta name="twitter:image:alt" content="AwayFL logo">
+  <% } %>
 <%
   }
   if ( infoSmall !== null) { // en caso de que exista imagen small
